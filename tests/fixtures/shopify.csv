@@ -1,0 +1,4 @@
+Name,Financial Status,Currency,Shipping,Shipping Country,Lineitem quantity,Lineitem name,Lineitem price,Lineitem sku,Lineitem discount,Discount Amount
+#1,paid,EUR,10,DE,2,"Shirt, blue",30,TEE,0,10
+#1,,,,DE,1,Shirt red,40,TEE-RED,0,10
+#2,paid,EUR,5,France,1,Book,50,BOOK,5,5

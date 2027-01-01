@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "data_version": "2026-12-31",
+  "verified_on": "2026-12-31",
+  "ioss": {
+    "from": "2021-07-01",
+    "threshold_eur": 150,
+    "planned_change": "2028-07-01",
+    "sources": [
+      "ioss",
+      "ioss_future",
+      "intrinsic_value"
+    ]
+  },
+  "periods": [
+    {
+      "from": "2021-07-01",
+      "until": "2026-07-01",
+      "name": "Low-value duty exemption",
+      "low_value_threshold_eur": 150,
+      "low_value_mode": "exempt",
+      "flat_duty_eur": 0,
+      "handling_fee_eur": 0,
+      "sources": [
+        "reg382",
+        "ioss",
+        "vat_base"
+      ]
+    },
+    {
+      "from": "2026-07-01",
+      "until": "2026-11-01",
+      "name": "Temporary flat duty",
+      "low_value_threshold_eur": 150,
+      "low_value_mode": "flat",
+      "flat_duty_eur": 3,
+      "handling_fee_eur": 0,
+      "sources": [
+        "reg382",
+        "commission_guidance",
+        "access2markets",
+        "vat_duty"
+      ]
+    },
+    {
+      "from": "2026-11-01",
+      "until": "2028-07-01",
+      "name": "Temporary flat duty and Union handling fee",
+      "low_value_threshold_eur": 150,
+      "low_value_mode": "flat",
+      "flat_duty_eur": 3,
+      "handling_fee_eur": 2,
+      "sources": [
+        "reg382",
+        "commission_guidance",
+        "access2markets",
+        "handling",
+        "vat_duty"
+      ]
+    },
+    {
+      "from": "2028-07-01",
+      "until": null,
+      "name": "Scheduled normal tariffs",
+      "low_value_threshold_eur": 150,
+      "low_value_mode": "normal",
+      "flat_duty_eur": 0,
+      "handling_fee_eur": 2,
+      "sources": [
+        "commission_guidance",
+        "reg382",
+        "handling",
+        "ioss_future"
+      ]
+    }
+  ],
+  "countries": {
+    "AT": {
+      "name": "Austria",
+      "standard_vat": 20,
+      "reduced_vat": [
+        10,
+        13
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "BE": {
+      "name": "Belgium",
+      "standard_vat": 21,
+      "reduced_vat": [
+        6,
+        12
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "BG": {
+      "name": "Bulgaria",
+      "standard_vat": 20,
+      "reduced_vat": [
+        9
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "CY": {
+      "name": "Cyprus",
+      "standard_vat": 19,
+      "reduced_vat": [
+        3,
+        5,
+        9
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "CZ": {
+      "name": "Czechia",
+      "standard_vat": 21,
+      "reduced_vat": [
+        0,
+        12
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "DE": {
+      "name": "Germany",
+      "standard_vat": 19,
+      "reduced_vat": [
+        7
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "DK": {
+      "name": "Denmark",
+      "standard_vat": 25,
+      "reduced_vat": [
+        0
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "EE": {
+      "name": "Estonia",
+      "standard_vat": 24,
+      "reduced_vat": [
+        9
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "EL": {
+      "name": "Greece",
+      "standard_vat": 24,
+      "reduced_vat": [
+        4,
+        6,
+        13,
+        17
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "ES": {
+      "name": "Spain",
+      "standard_vat": 21,
+      "reduced_vat": [
+        4,
+        10
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "FI": {
+      "name": "Finland",
+      "standard_vat": 25.5,
+      "reduced_vat": [
+        10,
+        13.5
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "FR": {
+      "name": "France",
+      "standard_vat": 20,
+      "reduced_vat": [
+        2.1,
+        5.5,
+        10
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "HR": {
+      "name": "Croatia",
+      "standard_vat": 25,
+      "reduced_vat": [
+        5,
+        13
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "HU": {
+      "name": "Hungary",
+      "standard_vat": 27,
+      "reduced_vat": [
+        5,
+        18
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "IE": {
+      "name": "Ireland",
+      "standard_vat": 23,
+      "reduced_vat": [
+        9,
+        13.5
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "IT": {
+      "name": "Italy",
+      "standard_vat": 22,
+      "reduced_vat": [
+        4,
+        5,
+        10
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "LT": {
+      "name": "Lithuania",
+      "standard_vat": 21,
+      "reduced_vat": [
+        5,
+        12
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "LU": {
+      "name": "Luxembourg",
+      "standard_vat": 17,
+      "reduced_vat": [
+        3,
+        8
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "LV": {
+      "name": "Latvia",
+      "standard_vat": 21,
+      "reduced_vat": [
+        5,
+        12
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "MT": {
+      "name": "Malta",
+      "standard_vat": 18,
+      "reduced_vat": [
+        5,
+        7
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "NL": {
+      "name": "Netherlands",
+      "standard_vat": 21,
+      "reduced_vat": [
+        9
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "PL": {
+      "name": "Poland",
+      "standard_vat": 23,
+      "reduced_vat": [
+        5,
+        8
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "PT": {
+      "name": "Portugal",
+      "standard_vat": 23,
+      "reduced_vat": [
+        6,
+        13
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "RO": {
+      "name": "Romania",
+      "standard_vat": 21,
+      "reduced_vat": [
+        11
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "SE": {
+      "name": "Sweden",
+      "standard_vat": 25,
+      "reduced_vat": [
+        6,
+        12
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "SI": {
+      "name": "Slovenia",
+      "standard_vat": 22,
+      "reduced_vat": [
+        5,
+        9.5
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    },
+    "SK": {
+      "name": "Slovakia",
+      "standard_vat": 23,
+      "reduced_vat": [
+        5,
+        19
+      ],
+      "verified_on": "2026-12-31",
+      "sources": [
+        "eu_vat_rates"
+      ]
+    }
+  },
+  "tariffs": [],
+  "sources": {
+    "eu_vat_rates": {
+      "title": "Your Europe: VAT rates applied in EU member countries (page last checked 13 July 2026); standard rates also cross-checked against the December 2026 table at https://vatclinic.com/downloads/eu-vat-rates-latest.pdf",
+      "url": "https://europa.eu/youreurope/business/taxation/vat/vat-rules-rates/index_en.htm"
+    },
+    "tedb": {
+      "title": "European Commission: VAT rates and Taxes in Europe Database",
+      "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-rates_en"
+    },
+    "reg382": {
+      "title": "Council Regulation (EU) 2026/382",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/382/oj"
+    },
+    "council": {
+      "title": "EU Council, 12 December 2025: agreement on customs duty for small parcels",
+      "url": "https://www.consilium.europa.eu/en/press/press-releases/2025/12/12/customs-council-agrees-to-levy-customs-duty-on-small-parcels-as-of-1-july-2026/"
+    },
+    "commission_guidance": {
+      "title": "European Commission: guidance and legal text on temporary flat duty",
+      "url": "https://taxation-customs.ec.europa.eu/news/guidance-and-legal-text-temporary-flat-fee-low-value-imports-which-will-apply-until-1-july-2028-2026-06-08_en"
+    },
+    "access2markets": {
+      "title": "European Commission Access2Markets: EU applies €3 customs duty per item",
+      "url": "https://trade.ec.europa.eu/access-to-markets/en/news/eu-applies-eu3-customs-duty-item-low-value-e-commerce-consignments"
+    },
+    "handling": {
+      "title": "Commission Delegated Regulation (EU) 2026/2152: Union handling fee",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2026/2152/oj"
+    },
+    "vat_duty": {
+      "title": "VAT One Stop Shop: VAT treatment of the €3 customs duty and €2 handling fee (revised 6 October 2026)",
+      "url": "https://vat-one-stop-shop.ec.europa.eu/document/download/3086db0e-7b4a-4202-9f38-d32bd774f5a8_en"
+    },
+    "ioss": {
+      "title": "VAT One Stop Shop: VAT e-commerce rules and IOSS",
+      "url": "https://vat-one-stop-shop.ec.europa.eu/index_en"
+    },
+    "ioss_future": {
+      "title": "European Commission, 9 November 2026: Council agreement on removing the IOSS threshold",
+      "url": "https://taxation-customs.ec.europa.eu/news/commission-welcomes-council-agreement-removing-eur150-threshold-vat-import-one-stop-shop-2026-11-09_en"
+    },
+    "intrinsic_value": {
+      "title": "European Commission: importation and exportation of low value consignments guidance",
+      "url": "https://taxation-customs.ec.europa.eu/document/download/7bfb45b8-1f40-48b5-88e0-07960bf7ff9e_en"
+    },
+    "vat_base": {
+      "title": "European Commission: buying goods online from a non-EU country; customs value and import VAT",
+      "url": "https://taxation-customs.ec.europa.eu/buying-goods-online-coming-non-european-union-country_en"
+    },
+    "taric": {
+      "title": "European Commission: TARIC consultation",
+      "url": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp"
+    }
+  }
+}

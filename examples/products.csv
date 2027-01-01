@@ -1,0 +1,4 @@
+sku,hs_code,country_of_origin,customs_value,currency,duty_rate,vat_rate,excise,preferential
+TEE-01,6109.10,US,,EUR,12,,false,false
+TOTE-01,4202.22.10,CN,,EUR,8,,false,false
+JACKET-01,6203.39,US,,EUR,12,,false,false

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eu-landed-cost"
+version = "0.1.0"
+description = "Offline estimates of EU import VAT, customs duty and IOSS eligibility for Shopify merchants shipping from outside the EU."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Camden Bentley" }]
+requires-python = ">=3.9"
+keywords = ["shopify", "ecommerce", "eu", "vat", "customs", "ddp", "ioss", "landed-cost"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/camdenbentley/eu-landed-cost"
+Issues = "https://github.com/camdenbentley/eu-landed-cost/issues"
+
+[project.scripts]
+eu-landed-cost = "eu_landed_cost.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+eu_landed_cost = ["data/*.json"]

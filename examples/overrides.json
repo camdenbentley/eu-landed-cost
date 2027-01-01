@@ -1,0 +1,16 @@
+{
+  "tariffs": [
+    {
+      "hs_code": "6109",
+      "origin": "*",
+      "duty_rate": 10,
+      "source": "Illustrative value only; replace with the rate from TARIC"
+    },
+    {
+      "hs_code": "6109",
+      "origin": "US",
+      "duty_rate": 11,
+      "source": "Illustrative value only; replace with the rate from TARIC"
+    }
+  ]
+}
