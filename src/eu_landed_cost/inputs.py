@@ -44,6 +44,7 @@ class Order:
     parent_order: str = ""
     parcel: str = ""
     import_day: Optional[date] = None
+    removed_units: int = 0
 
 
 @dataclass

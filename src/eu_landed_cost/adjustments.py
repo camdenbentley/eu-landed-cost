@@ -163,3 +163,74 @@ def split_parcels(orders: List[Order], skipped: List[dict], warnings: List[str],
             raise InputError(f"{path}: parcel name conflicts with another order or parcel: {o.name!r}")
         names.add(o.name)
     return result
+
+
+ORIGINAL_REFUND_WARNING = 'Order has a refund; estimate uses the original line items. Recalculate the actual parcel if contents changed.'
+
+def remove_refunded_items(orders: List[Order], skipped: List[dict], warnings: List[str], path: str,
+                          encoding='utf-8-sig') -> List[Order]:
+    '''Remove units refunded or cancelled before dispatch.'''
+    t = Table(path, encoding)
+    c = columns(t, {
+        'order': ('order', 'Name', 'Order name'),
+        'sku': ('sku', 'Lineitem sku'),
+        'line': ('line',),
+        'quantity': ('quantity',),
+        'shipping': ('shipping_refund',),
+        'insurance': ('insurance_refund',),
+    }, required=('order', 'quantity'))
+    by_name = {o.name: o for o in orders}
+    skipped_names = {s['order'] for s in skipped}
+    plans = {}
+    for r in t.rows:
+        name = r.get(c['order'])
+        if not name:
+            raise InputError(f'{r.where}: order is required')
+        if name not in by_name:
+            if name in skipped_names:
+                warnings.append(f'{r.where}: refund adjustment ignored because order {name} was skipped.')
+                continue
+            raise InputError(f'{r.where}: unknown order {name!r}')
+        order = by_name[name]
+        plan = plans.setdefault(name, {
+            'remaining': [l.quantity for l in order.lines], 'shipping': ZERO, 'insurance': ZERO,
+        })
+        quantity = integer(r.get(c['quantity']), r.where + ' quantity', minimum=1)
+        take(order, plan['remaining'], r.get(c['sku']), r.get(c['line']), quantity, r.where)
+        for key in ('shipping', 'insurance'):
+            raw = r.get(c[key])
+            if raw:
+                plan[key] += num(raw, r.where + ' ' + key + '_refund')
+            if plan[key] > getattr(order, key):
+                raise InputError(f'{r.where}: {key}_refund exceeds the {key} charge for order {name}')
+
+    result = []
+    for order in orders:
+        plan = plans.get(order.name)
+        if plan is None:
+            result.append(order)
+            continue
+        total_units = sum(l.quantity for l in order.lines)
+        removed = total_units - sum(plan['remaining'])
+        remaining = [portion(l, n) for l, n in zip(order.lines, plan['remaining']) if n]
+        if not remaining:
+            skipped.append({'order': order.name, 'reason': 'no physical items remaining after refund'})
+            continue
+        original_value = sum((max(ZERO, l.net) for l in order.lines), ZERO)
+        if original_value:
+            ratio = sum((max(ZERO, l.net) for l in remaining), ZERO) / original_value
+        else:
+            ratio = D(total_units - removed) / D(total_units)
+        ws = [w for w in order.warnings if w != ORIGINAL_REFUND_WARNING]
+        ws.append(
+            f'Removed {removed} refunded unit(s) before calculating this shipment. '
+            'Recorded tax was reduced in proportion to the remaining goods value. '
+            'Shipping and insurance remain unless refund amounts were supplied. '
+            'This estimates goods not yet dispatched; it does not calculate repayment of import charges after a return.'
+        )
+        result.append(replace(
+            order, lines=remaining, shipping=order.shipping - plan['shipping'],
+            insurance=order.insurance - plan['insurance'],
+            recorded_tax=order.recorded_tax * ratio, warnings=ws, removed_units=removed,
+        ))
+    return result

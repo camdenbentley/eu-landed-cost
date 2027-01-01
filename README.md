@@ -210,7 +210,7 @@ Preferential, quota-based and other non-103 measures are not automatically appli
 Use `--parcels` when an order will actually be shipped as several consignments:
 
 ```bash
-eu-landed-cost calc examples/orders.csv --products examples/products.csv   --exchange-file examples/exchange.json --date 2026-12-31 --parcels examples/parcels.csv
+eu-landed-cost calc examples/orders.csv --products examples/products.csv --exchange-file examples/exchange.json --date 2026-12-31 --parcels examples/parcels.csv
 ```
 
 The packing plan is a CSV with `order`, `parcel`, `sku` and `quantity` columns. See [examples/parcels.csv](examples/parcels.csv). Every remaining physical unit of a listed order must be assigned exactly once. Orders that do not appear in the packing plan remain single parcels. For items without a SKU, or to distinguish repeated SKU lines, use `line` instead of `sku`: `line` is the 1-based position among the order's physical items, excluding digital and zero-quantity lines. If both are given, they must match.
@@ -223,6 +223,25 @@ Optional parcel columns:
 Discounts and recorded taxes are divided proportionally. Each parcel gets its own €150 threshold, IOSS check, customs items and `--carrier-fee`. Results are named `order / parcel`, and JSON and CSV include `parent_order` and `parcel`. Country summaries count each split parcel as a separate consignment.
 
 Use only the packing plan you will actually ship. Artificially splitting a consignment to stay below customs thresholds is not permitted; confirm questionable shipments with your carrier.
+
+## Remove items refunded before dispatch
+
+Shopify's `Refunded Amount` does not identify which items were removed, so by default a partially refunded order is calculated from its original lines and a warning is shown. Provide the removed quantities with `--refunds`:
+
+```bash
+eu-landed-cost calc examples/orders.csv --products examples/products.csv --exchange-file examples/exchange.json --date 2026-12-31 --refunds examples/refunds.csv
+```
+
+The CSV requires `order` and `quantity`, plus `sku` or `line`. Line numbers and SKU matching work as described above for packing plans. See [examples/refunds.csv](examples/refunds.csv). Multiple rows are cumulative, and removing more units than were ordered is an error.
+
+- The discounted value of each line is reduced proportionally. The customs threshold, IOSS eligibility, duty, handling fee and VAT are recalculated for the remaining goods.
+- Shipping and insurance are retained. Use optional `shipping_refund` and `insurance_refund` columns to subtract amounts in the order currency; values across rows for the same order are added together. These amounts are applied after `--shipping` and `--insurance` overrides.
+- Tax recorded by Shopify is reduced in proportion to the remaining goods value. If Shopify recorded a different remaining tax amount, check the deduction before collecting payment.
+- An order with no remaining physical units is skipped. Orders absent from the refund file are unchanged.
+- Refunds are applied before `--parcels`, so packing plans must assign only the remaining units. With both options, `line` in the refund file refers to the original physical lines, while `line` in the packing plan refers to the lines remaining after refunds. Prefer `sku` when combining these files.
+- JSON and CSV reports include `refunded_units` for adjusted orders. For a split order, this is the number removed from the whole original order.
+
+This option is for units removed before dispatch. It does not estimate customs repayment or VAT refunds for goods returned after import.
 
 ## Input files
 
@@ -241,7 +260,7 @@ Optional columns: `Lineitem sku`, `Lineitem name`, `Shipping`, `Currency`, `Line
 
 - Order-level fields such as shipping are read once per order.
 - Line discounts are deducted from goods. If the order-level `Discount Amount` is larger than the sum of line discounts, the difference is distributed across the physical lines in proportion to their value.
-- Non-EU orders, cancelled or voided orders, fully refunded orders and digital lines marked `Lineitem requires shipping = false` are skipped. Partially refunded orders are calculated using the original lines, with a warning.
+- Non-EU orders, cancelled or voided orders, fully refunded orders and digital lines marked `Lineitem requires shipping = false` are skipped. Partially refunded orders are calculated using the original lines, with a warning, unless you specify removed items with `--refunds`.
 - Use the currency and amounts from the same export. The tool reads Shopify's `Currency` column; it does not read presentment-currency amounts.
 - UTF-8 files, including those with a byte-order mark, are supported. Use a decimal point. Semicolon-separated files are also accepted.
 
@@ -338,6 +357,7 @@ The data file, [src/eu_landed_cost/data/rates.json](src/eu_landed_cost/data/rate
 | `ORDERS.csv` | calc | Shopify orders export; use - for standard input |
 | `--products` `FILE` | calc | SKU customs data CSV |
 | `--parcels` `FILE` | calc | CSV packing plan to calculate an order as separate parcels |
+| `--refunds` `FILE` | calc | CSV of item quantities removed before dispatch due to partial refunds |
 | `--tariff-file` `FILE` | calc, checkout-table | import HS tariff rates from CSV, TSV or XLSX; repeatable |
 | `--country` `COUNTRY` | calc | quick order: EU destination code or name |
 | `--value` `VALUE` | calc | quick order: total goods value, after discounts |

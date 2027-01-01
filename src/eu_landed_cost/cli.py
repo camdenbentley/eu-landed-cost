@@ -54,6 +54,7 @@ def parser():
     c.add_argument("--products", metavar="FILE", help="SKU customs data CSV")
     c.add_argument("--tariff-file", action="append", default=[], metavar="FILE",
                    help="import HS tariff rates from CSV, TSV or XLSX; repeat to combine files")
+    c.add_argument("--refunds", metavar="FILE", help="CSV of item quantities refunded or cancelled before dispatch")
     c.add_argument("--parcels", metavar="FILE", help="CSV packing plan assigning order items to separate parcels")
     c.add_argument("--country", help="quick order: EU destination code or name")
     c.add_argument("--value", help="quick order: total goods value, after discounts")
@@ -200,6 +201,13 @@ def main(argv=None):
                         order.insurance = insurance
                         if a.shipping is not None:
                             order.shipping = num(a.shipping, "--shipping")
+                    if a.refunds:
+                        from .adjustments import remove_refunded_items
+                        stdin = a.orders + a.tariff_file + [p for p in (a.parcels, a.refunds) if p]
+                        if stdin.count("-") > 1:
+                            raise InputError("standard input can only be read once")
+                        inputs.append(a.refunds)
+                        orders = remove_refunded_items(orders, skipped, warnings, a.refunds, a.encoding)
                     if a.parcels:
                         from .adjustments import split_parcels
                         if a.parcels == "-" and ("-" in a.orders or "-" in a.tariff_file):
@@ -215,6 +223,8 @@ def main(argv=None):
                         raise InputError("--products is used with an orders CSV")
                     if a.parcels:
                         raise InputError("--parcels is used with an orders CSV")
+                    if a.refunds:
+                        raise InputError("--refunds is used with an orders CSV")
                     if a.use_order_date:
                         raise InputError("--use-order-date requires an orders CSV")
                     dest = country(a.country, data)
@@ -243,6 +253,8 @@ def main(argv=None):
                     if a.b2b:
                         order.b2b = True
                     result = calculate(order, data, exchange, products, options)
+                    if order.removed_units:
+                        result["refunded_units"] = order.removed_units
                     if order.parcel:
                         result["parent_order"] = order.parent_order
                         result["parcel"] = order.parcel

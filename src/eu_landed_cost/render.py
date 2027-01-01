@@ -84,6 +84,8 @@ def render_report(report: dict, format: str, summary_only=False) -> str:
         fields = list(ORDER_FIELDS)
         if any("parcel" in r for r in report["orders"]):
             fields[1:1] = ["parent_order", "parcel"]
+        if any("refunded_units" in r for r in report["orders"]):
+            fields.insert(fields.index("warnings"), "refunded_units")
         return to_csv(rows, fields)
 
     out = ["# EU landed cost estimate", "",
@@ -101,6 +103,8 @@ def render_report(report: dict, format: str, summary_only=False) -> str:
             if r["customs_goods_eur"] != r["goods_eur"]:
                 pairs.append(("Declared customs value of goods", eur(r["customs_goods_eur"])))
             pairs.append(("Shipping", eur(r["shipping_eur"])))
+            if r.get("refunded_units"):
+                pairs.append(("Refunded units removed", str(r["refunded_units"])))
             if r["insurance_eur"] != "0.00":
                 pairs.append(("Insurance", eur(r["insurance_eur"])))
             pairs += [

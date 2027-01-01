@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eu-landed-cost"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline estimates of EU import VAT, customs duty and IOSS eligibility for Shopify merchants shipping from outside the EU."
 readme = "README.md"
 license = { text = "MIT" }
