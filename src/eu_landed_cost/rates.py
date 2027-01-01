@@ -212,4 +212,37 @@ def tariff_for(data: dict, hs: str, origin: str):
             key = (len(code), o != "*")
             if best_key is None or key > best_key:
                 best, best_key = t, key
-    return None if best is None else D(str(best["duty_rate"]))
+    return None if best is None else percent(best["duty_rate"], "tariff duty_rate")
+
+
+def resolve_tariff(data: dict, hs: str, origin: str, day=None):
+    """Return (rate, unsupported reason), respecting the most specific imported or manual tariff."""
+    book = data.get("_tariff_book")
+    if book is None:
+        return tariff_for(data, hs, origin), None
+    if not hs:
+        return None, None
+    imported = book.lookup(hs, origin, day)
+    manual = None
+    manual_key = None
+    for t in data["tariffs"]:
+        code = hs_code(t["hs_code"], "tariff")
+        o = t.get("origin", "*")
+        if o != "*":
+            o = origin_code(o, "tariff")
+        if hs.startswith(code) and (o == "*" or o == origin):
+            key = (len(code), o != "*")
+            if manual_key is None or key > manual_key:
+                manual, manual_key = t, key
+    if imported is not None:
+        imported_key = (len(imported["hs_code"]), imported["origin"] != "*")
+        if manual is None or imported_key > manual_key:
+            if imported.get("unsupported"):
+                return None, (
+                    f"Tariff for HS {hs} at {imported['source']} has {imported['unsupported']}; "
+                    "set a product duty_rate or a manual tariff override."
+                )
+            return D(str(imported["duty_rate"])), None
+    if manual is not None:
+        return percent(manual["duty_rate"], "tariff duty_rate"), None
+    return None, None

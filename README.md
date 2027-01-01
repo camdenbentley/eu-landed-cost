@@ -177,6 +177,34 @@ Pass your own JSON file with `--rates-file`. Objects are merged into the bundled
 
 See [examples/overrides.json](examples/overrides.json). To change customs rules, export the full file, edit `periods`, and pass that file back with `--rates-file`. Each period starts on `from` and ends before `until`. Unknown override fields are rejected so typing mistakes don't go unnoticed.
 
+### Import tariff tables
+
+Use `--tariff-file` to apply a downloaded or prepared tariff table without converting it to JSON:
+
+```bash
+eu-landed-cost --country FR --value 200 --hs-code 6109.10 --origin US \
+  --tariff-file examples/tariffs.csv --date 2026-12-31
+
+eu-landed-cost checkout-table --countries DE --hs-code 4202 \
+  --tariff-file examples/tariffs.csv --date 2026-12-31
+```
+
+Repeat the option to combine several files. Supported formats are comma- or semicolon-separated CSV, tab-separated TSV, and the first worksheet of an `.xlsx` workbook. Save older `.xls` files as CSV or `.xlsx` first. All rates in the example are illustrative.
+
+| Field | Required | Accepted columns |
+|---|---|---|
+| Classification | yes | `hs_code`, `Goods code`, `Commodity code`, `TARIC code`, `CN code` |
+| Duty | yes | `duty_rate`, `Duty`, `Duty expression`, `Third country duty` |
+| Origin | no | `origin`, `country_of_origin`, `Geographical area`; blank, `*`, `1011` and `ERGA OMNES` mean any origin |
+| Validity | no | `valid_from` / `Start date` and `valid_to` / `End date`; both dates are inclusive |
+| Measure | no | `measure_type` / `Measure type`; only third-country duties (103) are imported |
+
+The header must appear within the first ten non-empty rows. Dates can be ISO dates or day-first dates such as `31-12-2026`. Store HS codes as text to preserve leading zeros. Codes are matched exactly as prefixes, as with manual tariffs: shorten a generic code such as `6109000000` to `6109` if you want it to apply to products classified with fewer digits.
+
+Product-level duty rates still take priority. Otherwise the longest matching HS prefix wins, followed by an exact origin. If a manual tariff in `--rates-file` and an imported tariff match equally specifically, the manual tariff wins. Expired and future entries are ignored for the calculation date.
+
+Preferential, quota-based and other non-103 measures are not automatically applied; neither are geographical groups other than the global third-country group. A summary warns about skipped rows. Anti-dumping and other additional duties must still be added separately. If an applicable third-country duty is specific (for example, EUR per kilogram), compound, conditional or missing, the affected normal-duty estimate is marked incomplete unless you provide a higher-priority override. `--default-duty-rate` does not replace such an unsupported duty. Identical duplicate rows are ignored; conflicting overlapping rows are errors.
+
 ## Input files
 
 ### Orders
@@ -290,6 +318,7 @@ The data file, [src/eu_landed_cost/data/rates.json](src/eu_landed_cost/data/rate
 |---|---|---|
 | `ORDERS.csv` | calc | Shopify orders export; use - for standard input |
 | `--products` `FILE` | calc | SKU customs data CSV |
+| `--tariff-file` `FILE` | calc, checkout-table | import HS tariff rates from CSV, TSV or XLSX; repeatable |
 | `--country` `COUNTRY` | calc | quick order: EU destination code or name |
 | `--value` `VALUE` | calc | quick order: total goods value, after discounts |
 | `--items` `ITEMS` | calc | quick order: number of distinct customs items/categories (default: 1) |

@@ -8,7 +8,7 @@ from typing import Dict, List, Optional
 
 from .common import D, ZERO, InputError, country, currency, fmt, num, parse_day, plain, q
 from .inputs import Order, Product, allocate
-from .rates import load_json, period_for, tariff_for
+from .rates import load_json, period_for, resolve_tariff
 
 DISCLAIMER = "Estimate only; not tax, customs or legal advice. Confirm amounts with your carrier or customs adviser."
 HUNDRED = D(100)
@@ -255,8 +255,17 @@ def calculate(order: Order, data: dict, exchange: Exchange, products: Optional[D
             it["duty"] = ZERO
         elif it["regime"] == "normal":
             prod = it["product"]
-            rate = prod.duty_rate if prod and prod.duty_rate is not None else tariff_for(data, it["hs"], it["origin"])
-            if rate is None:
+            unsupported = None
+            if prod and prod.unsupported_tariff:
+                rate = None
+                unsupported = prod.unsupported_tariff
+            elif prod and prod.duty_rate is not None:
+                rate = prod.duty_rate
+            else:
+                rate, unsupported = resolve_tariff(data, it["hs"], it["origin"], day)
+            if unsupported:
+                warn(unsupported)
+            elif rate is None:
                 rate = o.default_duty_rate
             if rate is None:
                 l = it["line"]

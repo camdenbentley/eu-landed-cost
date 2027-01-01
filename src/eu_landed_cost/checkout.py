@@ -64,8 +64,11 @@ def checkout_rows(data, exchange, cur, bands, shipping=ZERO, categories=1, count
 
             # Calculate with a product file only when an HS-based tariff is needed.
             if hs:
-                from .rates import tariff_for
-                rate = tariff_for(data, hs, origin)
+                from .rates import resolve_tariff
+                rate, unsupported = resolve_tariff(data, hs, origin, o.day)
+                if unsupported and products_duty is None:
+                    for pr in products.values():
+                        pr.unsupported_tariff = unsupported
                 for pr in products.values():
                     pr.duty_rate = products_duty if products_duty is not None else rate
             elif products_duty is not None:

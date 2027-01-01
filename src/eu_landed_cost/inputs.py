@@ -54,6 +54,7 @@ class Product:
     vat_rates: Dict[str, Decimal] = field(default_factory=dict)
     excise: bool = False
     preferential: bool = False
+    unsupported_tariff: str = ""
 
 
 def allocate(amount: Decimal, weights: List[Decimal]) -> List[Decimal]:

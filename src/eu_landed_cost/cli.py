@@ -52,6 +52,8 @@ def parser():
                        description="Calculate estimates from Shopify order CSV exports or a single order.")
     c.add_argument("orders", nargs="*", metavar="ORDERS.csv", help="Shopify orders export; use - for standard input")
     c.add_argument("--products", metavar="FILE", help="SKU customs data CSV")
+    c.add_argument("--tariff-file", action="append", default=[], metavar="FILE",
+                   help="import HS tariff rates from CSV, TSV or XLSX; repeat to combine files")
     c.add_argument("--country", help="quick order: EU destination code or name")
     c.add_argument("--value", help="quick order: total goods value, after discounts")
     c.add_argument("--items", help="quick order: number of distinct customs items/categories (default: 1)")
@@ -82,7 +84,9 @@ def parser():
     t.add_argument("--shipping", default="0", help="shipping charge per order (default: 0)")
     t.add_argument("--items", default="1", help="number of distinct customs items to assume (default: 1)")
     t.add_argument("--duty-rate", metavar="PERCENT", help="duty percentage for consignments subject to normal tariffs")
-    t.add_argument("--hs-code", help="look up a tariff from --rates-file")
+    t.add_argument("--hs-code", help="look up a tariff from --rates-file or --tariff-file")
+    t.add_argument("--tariff-file", action="append", default=[], metavar="FILE",
+                   help="import HS tariff rates from CSV, TSV or XLSX; repeat to combine files")
     t.add_argument("--origin", help="two-letter country of origin for tariff lookup")
     common(t)
     return ap
@@ -144,6 +148,15 @@ def main(argv=None):
             )
             cur = currency(a.currency, "--currency") if a.currency else None
             inputs.append(a.exchange_file)
+            tariff_warnings = []
+            if a.tariff_file:
+                from .tariffs import TariffBook, load_tariffs
+                stdin_count = a.tariff_file.count("-") + (getattr(a, "orders", []) or []).count("-")
+                if stdin_count > 1:
+                    raise InputError("standard input can only be read once")
+                entries, tariff_warnings = load_tariffs(a.tariff_file, getattr(a, "encoding", "utf-8-sig"))
+                data["_tariff_book"] = TariffBook(entries)
+                inputs.extend(a.tariff_file)
 
             if a.command == "checkout-table":
                 cur = cur or "EUR"
@@ -160,6 +173,7 @@ def main(argv=None):
                     origin=origin_code(a.origin, "--origin") if a.origin else "",
                     products_duty=percent(a.duty_rate, "--duty-rate") if a.duty_rate is not None else None,
                 )
+                warnings = tariff_warnings + warnings
                 incomplete = any(r["status"] != "ok" for r in rows)
                 text = render_checkout({
                     "date": options.day.isoformat(), "data_version": data["data_version"],
@@ -222,6 +236,7 @@ def main(argv=None):
                         result["units"] = 1
                         result["warnings"] = [w for w in result["warnings"] if not w.startswith("Some items have no HS code")]
                     results.append(result)
+                warnings = tariff_warnings + warnings
                 incomplete = any(r["status"] != "ok" for r in results)
                 report = {
                     "data_version": data["data_version"], "orders": results,
