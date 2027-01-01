@@ -117,7 +117,9 @@ def calculate(order: Order, data: dict, exchange: Exchange, products: Optional[D
     if dest is None:
         raise InputError(f"order {order.name}: {order.country!r} is not an EU member state")
     day = o.day
-    if o.use_order_date:
+    if order.import_day is not None:
+        day = order.import_day
+    elif o.use_order_date:
         if order.day is None:
             raise InputError(f"order {order.name}: --use-order-date requires a Created at date")
         day = order.day

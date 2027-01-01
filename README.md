@@ -205,6 +205,25 @@ Product-level duty rates still take priority. Otherwise the longest matching HS 
 
 Preferential, quota-based and other non-103 measures are not automatically applied; neither are geographical groups other than the global third-country group. A summary warns about skipped rows. Anti-dumping and other additional duties must still be added separately. If an applicable third-country duty is specific (for example, EUR per kilogram), compound, conditional or missing, the affected normal-duty estimate is marked incomplete unless you provide a higher-priority override. `--default-duty-rate` does not replace such an unsupported duty. Identical duplicate rows are ignored; conflicting overlapping rows are errors.
 
+## Split orders into parcels
+
+Use `--parcels` when an order will actually be shipped as several consignments:
+
+```bash
+eu-landed-cost calc examples/orders.csv --products examples/products.csv   --exchange-file examples/exchange.json --date 2026-12-31 --parcels examples/parcels.csv
+```
+
+The packing plan is a CSV with `order`, `parcel`, `sku` and `quantity` columns. See [examples/parcels.csv](examples/parcels.csv). Every remaining physical unit of a listed order must be assigned exactly once. Orders that do not appear in the packing plan remain single parcels. For items without a SKU, or to distinguish repeated SKU lines, use `line` instead of `sku`: `line` is the 1-based position among the order's physical items, excluding digital and zero-quantity lines. If both are given, they must match.
+
+Optional parcel columns:
+
+- `shipping` and `insurance`: actual charge for that parcel, in the order currency. Give the value on one row for each parcel. If omitted for the whole order, the order's charge is distributed by goods value (or by quantity if all goods are free). If supplied, provide it for every parcel, using `0` where appropriate.
+- `date`: import date for that parcel, overriding `--date` or `--use-order-date`.
+
+Discounts and recorded taxes are divided proportionally. Each parcel gets its own €150 threshold, IOSS check, customs items and `--carrier-fee`. Results are named `order / parcel`, and JSON and CSV include `parent_order` and `parcel`. Country summaries count each split parcel as a separate consignment.
+
+Use only the packing plan you will actually ship. Artificially splitting a consignment to stay below customs thresholds is not permitted; confirm questionable shipments with your carrier.
+
 ## Input files
 
 ### Orders
@@ -291,7 +310,7 @@ Under IOSS, if you absorb the duty and handling fee instead of charging them to 
 - Preferential trade agreements and customs union arrangements can exempt qualifying non-IOSS goods declared on H1 from the flat duty. The tool only models this when you mark a product as `preferential`.
 - In November 2026 the Council agreed a position on removing the €150 IOSS threshold, planned for 1 July 2028 when the Customs Data Hub is operational. This tool retains the current IOSS threshold and warns for dates from 1 July 2028. Update the data when the final rules are confirmed.
 - From 1 November 2026, product identifiers are also required on customs declarations for imported distance sales. This tool does not generate those declarations.
-- Each order is treated as one parcel. Splitting an order into several parcels, or combining orders, changes the customs calculation.
+- Each order is treated as one parcel unless you provide `--parcels`. Combining separate orders into one parcel is not modeled.
 - Only the 27 EU member states are supported. Northern Ireland, Switzerland, Norway and the UK are skipped. Regional and special territories, such as the Canary Islands and other areas outside the EU VAT area, are not modeled.
 - Excise duties, specific duties charged per weight or volume, anti-dumping duties, national fees and carrier-specific charges are not calculated. Use `--carrier-fee` to add a known carrier fee in EUR; the tool does not add VAT to that fee.
 - Percentage duty is calculated on goods plus all shipping and insurance. Customs value legally includes transport only up to the EU entry point. Use `--duty-excludes-shipping` if you want percentage duty calculated on goods alone. VAT continues to include shipping.
@@ -318,6 +337,7 @@ The data file, [src/eu_landed_cost/data/rates.json](src/eu_landed_cost/data/rate
 |---|---|---|
 | `ORDERS.csv` | calc | Shopify orders export; use - for standard input |
 | `--products` `FILE` | calc | SKU customs data CSV |
+| `--parcels` `FILE` | calc | CSV packing plan to calculate an order as separate parcels |
 | `--tariff-file` `FILE` | calc, checkout-table | import HS tariff rates from CSV, TSV or XLSX; repeatable |
 | `--country` `COUNTRY` | calc | quick order: EU destination code or name |
 | `--value` `VALUE` | calc | quick order: total goods value, after discounts |

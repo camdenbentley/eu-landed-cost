@@ -81,7 +81,10 @@ def render_report(report: dict, format: str, summary_only=False) -> str:
             d = dict(r)
             d["warnings"] = " | ".join(r["warnings"])
             rows.append(d)
-        return to_csv(rows, ORDER_FIELDS)
+        fields = list(ORDER_FIELDS)
+        if any("parcel" in r for r in report["orders"]):
+            fields[1:1] = ["parent_order", "parcel"]
+        return to_csv(rows, fields)
 
     out = ["# EU landed cost estimate", "",
            f"All amounts in EUR unless noted. Rate data: {report['data_version']}.", ""]
@@ -169,6 +172,8 @@ def render_report(report: dict, format: str, summary_only=False) -> str:
                           "Handling", "VAT", "Landed cost", "Collect now"], rows))
         if s["total"]["incomplete_orders"]:
             out += ["Incomplete orders are excluded from summary amounts and completed-order counts.", ""]
+    if not summary_only and any(r.get("parcel") for r in report["orders"]):
+        out += ["Split orders are listed and counted as separate parcels in the summary.", ""]
     if report["skipped"]:
         counts = {}
         for s in report["skipped"]:

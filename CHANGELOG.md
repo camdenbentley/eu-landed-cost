@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
+- Calculate orders as separate parcels using `--parcels`.
+
 - Import date-dependent HS tariffs from CSV, TSV and Excel files with `--tariff-file`.
 
 ## [0.1.0] - 2026-12-31

@@ -54,6 +54,7 @@ def parser():
     c.add_argument("--products", metavar="FILE", help="SKU customs data CSV")
     c.add_argument("--tariff-file", action="append", default=[], metavar="FILE",
                    help="import HS tariff rates from CSV, TSV or XLSX; repeat to combine files")
+    c.add_argument("--parcels", metavar="FILE", help="CSV packing plan assigning order items to separate parcels")
     c.add_argument("--country", help="quick order: EU destination code or name")
     c.add_argument("--value", help="quick order: total goods value, after discounts")
     c.add_argument("--items", help="quick order: number of distinct customs items/categories (default: 1)")
@@ -199,11 +200,21 @@ def main(argv=None):
                         order.insurance = insurance
                         if a.shipping is not None:
                             order.shipping = num(a.shipping, "--shipping")
+                    if a.parcels:
+                        from .adjustments import split_parcels
+                        if a.parcels == "-" and ("-" in a.orders or "-" in a.tariff_file):
+                            raise InputError("standard input can only be read once")
+                        inputs.append(a.parcels)
+                        orders = split_parcels(orders, skipped, warnings, a.parcels, a.encoding,
+                                               shipping_override=a.shipping is not None,
+                                               insurance_override=insurance != ZERO)
                 else:
                     if a.country is None or a.value is None:
                         raise InputError("provide a Shopify orders CSV, or --country DE --value 89 for a quick order")
                     if a.products:
                         raise InputError("--products is used with an orders CSV")
+                    if a.parcels:
+                        raise InputError("--parcels is used with an orders CSV")
                     if a.use_order_date:
                         raise InputError("--use-order-date requires an orders CSV")
                     dest = country(a.country, data)
@@ -232,6 +243,9 @@ def main(argv=None):
                     if a.b2b:
                         order.b2b = True
                     result = calculate(order, data, exchange, products, options)
+                    if order.parcel:
+                        result["parent_order"] = order.parent_order
+                        result["parcel"] = order.parcel
                     if not a.orders:
                         result["units"] = 1
                         result["warnings"] = [w for w in result["warnings"] if not w.startswith("Some items have no HS code")]

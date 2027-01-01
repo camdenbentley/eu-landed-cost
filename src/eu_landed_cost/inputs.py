@@ -41,6 +41,9 @@ class Order:
     b2b: bool = False
     excise: bool = False
     warnings: List[str] = field(default_factory=list)
+    parent_order: str = ""
+    parcel: str = ""
+    import_day: Optional[date] = None
 
 
 @dataclass

@@ -1,0 +1,6 @@
+order,parcel,sku,quantity,shipping
+#2002,A,JACKET-01,1,12.00
+#2002,B,TEE-01,1,8.00
+#2001,A,TEE-01,2,8.00
+#2001,B,TEE-01,1,4.00
+#2001,B,TOTE-01,1,4.00
